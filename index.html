@@ -6,17 +6,38 @@
     <title>Rapitac Control - MJG</title>
     <link rel="manifest" href="manifest.json">
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f8f9fa; padding-bottom: 60px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f8f9fa; padding-bottom: 80px; }
         .header { background: white; padding: 20px; text-align: center; border-bottom: 5px solid #e41e26; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         .card { background: white; margin: 15px auto; padding: 20px; border-radius: 15px; max-width: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; }
         h2 { color: #e41e26; font-size: 20px; margin-bottom: 20px; }
         label { display: block; text-align: left; font-weight: bold; margin-top: 10px; font-size: 14px; color: #444; }
         select, input, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
-        .btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 16px; color: white; }
+        
+        /* Estilo unificado para todos los botones */
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 16px; color: white; display: block; }
         .btn-in { background: #28a745; }
         .btn-out { background: #6c757d; }
-        .btn-gasto { background: #e41e26; margin-top: 20px; }
-        .footer { background: #e41e26; color: white; text-align: right; padding: 10px 20px; position: fixed; bottom: 0; width: 100%; box-sizing: border-box; font-size: 11px; font-weight: bold; }
+        
+        /* Corrección: Botón de ticket ahora igual a los de arriba */
+        .btn-gasto { background: #e41e26; margin-top: 15px; }
+        .btn:active { transform: scale(0.98); }
+
+        /* Corrección del Footer para que no se corra */
+        .footer { 
+            background: #e41e26; 
+            color: white; 
+            text-align: center; /* Centrado para que se vea mejor */
+            padding: 15px 20px; 
+            position: fixed; 
+            bottom: 0; 
+            left: 0;
+            width: 100%; 
+            box-sizing: border-box; 
+            font-size: 11px; 
+            font-weight: bold;
+            z-index: 1000;
+        }
+        .colaboradores { font-size: 9px; display: block; margin-top: 4px; opacity: 0.8; }
     </style>
 </head>
 <body>
@@ -51,40 +72,55 @@
 </div>
 
 <div class="card">
-    <p style="font-weight:bold; margin:0;">¿Tuviste un gasto?</p>
-    <button class="btn btn-gasto" onclick="alert('Cámara activada para ticket')">📷 SUBIR TICKET DE GASTO</button>
+    <p style="font-weight:bold; margin-bottom:10px;">¿Tuviste un gasto?</p>
+    <button type="button" class="btn btn-gasto" onclick="document.getElementById('ticketInput').click();">
+        📷 SUBIR TICKET DE GASTO
+    </button>
+    <input type="file" id="ticketInput" accept="image/*" capture="environment" style="display: none;" onchange="procesarTicket(this)">
 </div>
 
-<div class="footer">SISTEMA EXCLUSIVO RAPITAC | POWERED BY: MJG</div>
+<div class="footer">
+    SISTEMA EXCLUSIVO RAPITAC | POWERED BY: MJG
+    <span class="colaboradores">[ Espacio para Colaboradores ]</span>
+</div>
 
 <script>
-    function fichar(tipo) {
-        const id = document.getElementById('idEmp').value;
-        const suc = document.getElementById('sucursal').value;
-        const obs = document.getElementById('obs').value;
-
-        if(!id) return alert("❌ Por favor, ingresá tu ID.");
-
-        if(tipo === 'SALIDA') {
-            if(!confirm("¿Estás seguro de que querés registrar tu SALIDA de " + suc + "?")) return;
-        }
-
-        const ahora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+function procesarTicket(input) {
+    if (input.files && input.files[0]) {
+        const archivo = input.files[0];
+        console.log("Imagen capturada:", archivo.name);
         
-        // GUARDADO EN MEMORIA LOCAL
-        let registros = JSON.parse(localStorage.getItem('registros_rapitac')) || [];
-        registros.unshift({
-            sucursal: suc,
-            empleado: "ID " + id,
-            hora: ahora,
-            estado: tipo === 'ENTRADA' ? 'En Local' : '🏠 Salió ' + ahora,
-            color: tipo === 'ENTRADA' ? 'green' : '#7f8c8d'
-        });
-        localStorage.setItem('registros_rapitac', JSON.stringify(registros));
-
-        alert("✅ " + tipo + " REGISTRADA EXITOSAMENTE EN " + suc);
-        document.getElementById('obs').value = "";
+        // Mensaje de éxito
+        alert("✅ Ticket cargado con éxito: " + archivo.name); 
     }
+}
+
+function fichar(tipo) {
+    const id = document.getElementById('idEmp').value;
+    const suc = document.getElementById('sucursal').value;
+
+    if(!id) return alert("❌ Por favor, ingresá tu ID.");
+
+    if(tipo === 'SALIDA') {
+        if(!confirm("¿Estás seguro de que querés registrar tu SALIDA de " + suc + "?")) return;
+    }
+
+    const ahora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    
+    // Guardado local
+    let registros = JSON.parse(localStorage.getItem('registros_rapitac')) || [];
+    registros.unshift({
+        sucursal: suc,
+        empleado: "ID " + id,
+        hora: ahora,
+        estado: tipo === 'ENTRADA' ? 'En Local' : '🏠 Salió ' + ahora
+    });
+    localStorage.setItem('registros_rapitac', JSON.stringify(registros));
+
+    alert("✅ " + tipo + " REGISTRADA EXITOSAMENTE EN " + suc);
+    document.getElementById('obs').value = "";
+}
 </script>
+
 </body>
 </html>
