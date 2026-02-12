@@ -4,30 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Maestro - Rapitac</title>
+    <link rel="manifest" href="manifest.json">
     <style>
-        body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
-        .header-admin { background: #e41e26; color: white; padding: 25px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; padding-bottom: 80px; }
+        .header-admin { background: #e41e26; color: white; padding: 25px; border-radius: 12px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
         .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .tabla-scroll { max-height: 350px; overflow-y: auto; border: 1px solid #eee; border-radius: 8px; }
+        .tabla-scroll { max-height: 450px; overflow-y: auto; border: 1px solid #eee; border-radius: 8px; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th { background: #212121; color: white; padding: 12px; position: sticky; top: 0; }
+        th { background: #212121; color: white; padding: 12px; position: sticky; top: 0; z-index: 10; }
         td { padding: 12px; border-bottom: 1px solid #eee; text-align: center; }
-        .btn-container { display: flex; gap: 10px; }
-        .btn { flex: 1; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-container { display: flex; gap: 10px; margin-bottom: 20px; }
+        .btn { flex: 1; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
         .btn-excel { background: #217346; }
         .btn-ws { background: #25D366; }
+        .footer-mjg { text-align: center; font-size: 11px; color: #666; margin-top: 20px; }
     </style>
 </head>
 <body>
 
 <div class="header-admin">
     <h2 style="margin:0;">RAPITAC: Control Global</h2>
-    <small>Administración General - MJG</small>
+    <small>Administración General - Powered by MJG</small>
 </div>
 
 <div class="card">
-    <h3 style="color:#e41e26; margin-top:0;">📜 HISTORIAL RECIENTE (Scroll)</h3>
-    <div class="tabla-scroll">
+    <h3 style="color:#e41e26; margin-top:0;">📜 HISTORIAL DE ASISTENCIA</h3>
+    <div class="tabla-scroll" id="scrollContainer">
         <table id="tablaMaestra">
             <thead>
                 <tr>
@@ -37,69 +39,90 @@
                     <th>Estado</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="cuerpoTabla">
                 </tbody>
         </table>
     </div>
 </div>
 
 <div class="btn-container">
-    <button class="btn btn-excel" onclick="alert('Descargando archivo compatible con Excel...')">📊 EXCEL</button>
-    <button class="btn btn-ws" onclick="copiarWhatsApp()">📱 WHATSAPP</button>
+    <button class="btn btn-excel" onclick="alert('Generando reporte Excel...')">📊 EXCEL</button>
+    <button class="btn btn-ws" onclick="enviarWhatsApp()">📱 WHATSAPP</button>
 </div>
 
-<button onclick="localStorage.clear(); location.reload();" style="margin-top:20px; background:none; border:none; color:#999; cursor:pointer; font-size:12px;">Reiniciar Demo</button>
+<div style="text-align: center;">
+    <button onclick="confirmarReinicio()" style="background:none; border:none; color:#999; cursor:pointer; font-size:12px; text-decoration: underline;">Reiniciar Base de Datos (Clave 999)</button>
+</div>
+
+<div class="footer-mjg">
+    SISTEMA EXCLUSIVO RAPITAC | 2026
+</div>
 
 <script>
-    // Diccionario de empleados para la demo
-    const empleadosDemo = {
-        "101": { nombre: "Carlos Gomez", foto: "https://i.pravatar.cc/150?u=101" },
-        "202": { nombre: "Ana Martínez", foto: "https://i.pravatar.cc/150?u=202" },
-        "303": { nombre: "Sergio Ruiz", foto: "https://i.pravatar.cc/150?u=303" },
-        "404": { nombre: "Lucía Fernández", foto: "https://i.pravatar.cc/150?u=404" },
-        "505": { nombre: "Ricardo Silva", foto: "https://i.pravatar.cc/150?u=505" },
-        "606": { nombre: "Elena Paz", foto: "https://i.pravatar.cc/150?u=606" },
-        "707": { nombre: "Marcos López", foto: "https://i.pravatar.cc/150?u=707" },
-        "808": { nombre: "Julia Acosta", foto: "https://i.pravatar.cc/150?u=808" }
-    };
+    // Configuración de carga infinita (Preferencia: 10 perfiles primero)
+    let itemsMostrados = 10;
 
     function actualizarTabla() {
-        const tabla = document.querySelector("#tablaMaestra tbody");
+        const tabla = document.getElementById("cuerpoTabla");
         const datos = JSON.parse(localStorage.getItem('registros_rapitac')) || [];
         
         tabla.innerHTML = "";
-        datos.forEach(reg => {
-            // Buscamos si el ID existe en nuestra lista demo, sino dejamos el ID pelado
-            const idLimpio = reg.empleado.replace("ID ", "");
-            const infoEmp = empleadosDemo[idLimpio] || { nombre: reg.empleado, foto: "https://via.placeholder.com/30" };
+        
+        // Tomamos solo los primeros X elementos según el scroll/configuración
+        const datosVisibles = datos.slice(0, itemsMostrados);
 
+        if(datosVisibles.length === 0) {
+            tabla.innerHTML = "<tr><td colspan='4'>No hay registros guardados.</td></tr>";
+            return;
+        }
+
+        datosVisibles.forEach(reg => {
+            const colorEstado = reg.tipo === 'ENTRADA' ? '#28a745' : '#e41e26'; // Rojo para salida/perdido
+            
             tabla.innerHTML += `<tr>
                 <td>${reg.sucursal}</td>
-                <td style="display: flex; align-items: center; justify-content: center; gap: 10px;">
-                    <img src="${infoEmp.foto}" style="width:30px; height:30px; border-radius:50%;">
-                    <span>${infoEmp.nombre}</span>
-                </td>
+                <td><strong>ID ${reg.empleado}</strong></td>
                 <td>${reg.hora}</td>
-                <td style="color:${reg.color}; font-weight:bold;">● ${reg.estado}</td>
+                <td style="color:${colorEstado}; font-weight:bold;">● ${reg.estado}</td>
             </tr>`;
         });
     }
 
-    setInterval(actualizarTabla, 2000);
-    actualizarTabla();
+    // Detectar scroll para cargar más (Infinite Scroll)
+    document.getElementById('scrollContainer').addEventListener('scroll', function(e) {
+        if (e.target.offsetHeight + e.target.scrollTop >= e.target.scrollHeight) {
+            itemsMostrados += 10;
+            actualizarTabla();
+        }
+    });
 
-    function copiarWhatsApp() {
-        const datos = JSON.parse(localStorage.getItem('registros_rapitac')) || [];
-        let resumen = "RESUMEN RAPITAC - HOY\n--------------------------\n";
-        datos.slice(0, 8).forEach(r => {
-            const id = r.empleado.replace("ID ", "");
-            const nombre = empleadosDemo[id] ? empleadosDemo[id].nombre : r.empleado;
-            resumen += 📍 ${r.sucursal}: ${nombre} - ${r.estado}\n;
-        });
-        resumen += "--------------------------\nGenerado por MJG";
-        navigator.clipboard.writeText(resumen);
-        alert("¡Resumen copiado para WhatsApp!");
+    // Seguridad MJG: Clave 999
+    function confirmarReinicio() {
+        const pass = prompt("Ingrese clave maestra para borrar TODO:");
+        if(pass === "999") {
+            localStorage.removeItem('registros_rapitac');
+            location.reload();
+        } else {
+            alert("Acceso denegado.");
+        }
     }
+
+    function enviarWhatsApp() {
+        const datos = JSON.parse(localStorage.getItem('registros_rapitac')) || [];
+        if(datos.length === 0) return alert("No hay datos para enviar.");
+
+        let texto = "🚀 REPORTE RAPITAC\n\n";
+        datos.slice(0, 5).forEach(r => {
+            texto += 📍 ${r.sucursal}\n👤 ID: ${r.empleado}\n⏰ ${r.hora} - ${r.estado}\n\n;
+        });
+        
+        const url = "https://wa.me/?text=" + encodeURIComponent(texto);
+        window.open(url, '_blank');
+    }
+
+    // Actualización automática cada 5 segundos
+    setInterval(actualizarTabla, 5000);
+    window.onload = actualizarTabla;
 </script>
 </body>
 </html>
