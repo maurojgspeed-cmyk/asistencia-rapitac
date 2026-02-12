@@ -3,41 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapitac Control - MJG</title>
+    <title>Sistema Rapitac - MJG</title>
     <link rel="manifest" href="manifest.json">
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f8f9fa; padding-bottom: 80px; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f0f0f0; padding-bottom: 100px; }
         .header { background: white; padding: 20px; text-align: center; border-bottom: 5px solid #e41e26; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         .card { background: white; margin: 15px auto; padding: 20px; border-radius: 15px; max-width: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; }
-        h2 { color: #e41e26; font-size: 20px; margin-bottom: 20px; }
-        label { display: block; text-align: left; font-weight: bold; margin-top: 10px; font-size: 14px; color: #444; }
+        h2, h3 { color: #e41e26; margin-top: 0; }
+        label { display: block; text-align: left; font-weight: bold; margin-top: 10px; font-size: 14px; }
         select, input, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
         
-        /* Estilo unificado para todos los botones */
-        .btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 16px; color: white; display: block; }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 16px; color: white; }
         .btn-in { background: #28a745; }
         .btn-out { background: #6c757d; }
-        
-        /* Corrección: Botón de ticket ahora igual a los de arriba */
-        .btn-gasto { background: #e41e26; margin-top: 15px; }
-        .btn:active { transform: scale(0.98); }
+        .btn-gasto { background: #e41e26; }
 
-        /* Corrección del Footer para que no se corra */
-        .footer { 
-            background: #e41e26; 
-            color: white; 
-            text-align: center; /* Centrado para que se vea mejor */
-            padding: 15px 20px; 
-            position: fixed; 
-            bottom: 0; 
-            left: 0;
-            width: 100%; 
-            box-sizing: border-box; 
-            font-size: 11px; 
-            font-weight: bold;
-            z-index: 1000;
-        }
-        .colaboradores { font-size: 9px; display: block; margin-top: 4px; opacity: 0.8; }
+        /* Estilos Tabla Maestro */
+        .tabla-scroll { max-height: 300px; overflow-y: auto; margin-top: 10px; border: 1px solid #eee; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { background: #212121; color: white; padding: 8px; position: sticky; top: 0; }
+        td { padding: 8px; border-bottom: 1px solid #eee; text-align: center; }
+        .foto-emp { width: 30px; height: 30px; border-radius: 50%; vertical-align: middle; margin-right: 5px; }
+
+        .footer { background: #e41e26; color: white; text-align: center; padding: 15px; position: fixed; bottom: 0; width: 100%; box-sizing: border-box; font-size: 11px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -48,79 +36,97 @@
 
 <div class="card">
     <h2>CONTROL DE ASISTENCIA</h2>
-    
-    <label>📍 Seleccioná Sucursal:</label>
+    <label>📍 Sucursal:</label>
     <select id="sucursal">
-        <option value="Las Heras 2046">Las Heras 2046</option>
-        <option value="Suipacha 779">Suipacha 779</option>
-        <option value="Paraguay 4012">Paraguay 4012</option>
-        <option value="Suipacha 1120">Suipacha 1120</option>
-        <option value="Uruguay 375">Uruguay 375</option>
-        <option value="Quintana 190">Quintana 190</option>
-        <option value="Charcas 3491">Charcas 3491</option>
-        <option value="Talcahuano 1042">Talcahuano 1042</option>
+        <option>Las Heras 2046</option>
+        <option>Suipacha 779</option>
+        <option>Paraguay 4012</option>
     </select>
 
-    <label>👤 ID Empleado:</label>
-    <input type="number" id="idEmp" placeholder="Ej: 669">
-
-    <label>📝 Notas / Justificación:</label>
-    <textarea id="obs" rows="2" placeholder="Opcional..."></textarea>
+    <label>👤 ID Empleado (Solo números):</label>
+    <input type="number" id="idEmp" placeholder="Ej: 101">
 
     <button class="btn btn-in" onclick="fichar('ENTRADA')">REGISTRAR ENTRADA</button>
     <button class="btn btn-out" onclick="fichar('SALIDA')">REGISTRAR SALIDA</button>
 </div>
 
 <div class="card">
-    <p style="font-weight:bold; margin-bottom:10px;">¿Tuviste un gasto?</p>
-    <button type="button" class="btn btn-gasto" onclick="document.getElementById('ticketInput').click();">
-        📷 SUBIR TICKET DE GASTO
-    </button>
+    <p><strong>¿Tuviste un gasto?</strong></p>
+    <button type="button" class="btn btn-gasto" onclick="document.getElementById('ticketInput').click();">📷 SUBIR TICKET</button>
     <input type="file" id="ticketInput" accept="image/*" capture="environment" style="display: none;" onchange="procesarTicket(this)">
 </div>
 
-<div class="footer">
-    SISTEMA EXCLUSIVO RAPITAC | POWERED BY: MJG
-    <span class="colaboradores">[ Espacio para Colaboradores ]</span>
+<div class="card">
+    <h3>📋 PANEL MAESTRO</h3>
+    <div class="tabla-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Empleado</th>
+                    <th>Hora</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpoTabla">
+                </tbody>
+        </table>
+    </div>
+    <button onclick="limpiar()" style="margin-top:10px; font-size:10px; background:none; border:none; color:#999; cursor:pointer;">Borrar Historial (Clave 999)</button>
 </div>
 
+<div class="footer">SISTEMA EXCLUSIVO RAPITAC | POWERED BY: MJG</div>
+
 <script>
-function procesarTicket(input) {
-    if (input.files && input.files[0]) {
-        const archivo = input.files[0];
-        console.log("Imagen capturada:", archivo.name);
+    const empleados = {
+        "101": { n: "Carlos Gomez", f: "https://i.pravatar.cc/150?u=1" },
+        "202": { n: "Ana Martínez", f: "https://i.pravatar.cc/150?u=2" },
+        "669": { n: "Mauro (Admin)", f: "https://i.pravatar.cc/150?u=3" }
+    };
+
+    function actualizarPanel() {
+        const tabla = document.getElementById("cuerpoTabla");
+        const datos = JSON.parse(localStorage.getItem('rapitac_datos')) || [];
+        tabla.innerHTML = "";
+
+        datos.forEach(reg => {
+            const emp = empleados[reg.id] || { n: "ID " + reg.id, f: "https://via.placeholder.com/30" };
+            const color = reg.tipo === 'ENTRADA' ? 'green' : 'red';
+            
+            tabla.innerHTML += `<tr>
+                <td style="text-align:left;"><img src="${emp.f}" class="foto-emp">${emp.n}</td>
+                <td>${reg.hora}</td>
+                <td style="color:${color}; font-weight:bold;">${reg.tipo}</td>
+            </tr>`;
+        });
+    }
+
+    function fichar(tipo) {
+        const id = document.getElementById('idEmp').value;
+        const suc = document.getElementById('sucursal').value;
+        if(!id) return alert("Poné tu ID");
+
+        const ahora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        let datos = JSON.parse(localStorage.getItem('rapitac_datos')) || [];
         
-        // Mensaje de éxito
-        alert("✅ Ticket cargado con éxito: " + archivo.name); 
-    }
-}
-
-function fichar(tipo) {
-    const id = document.getElementById('idEmp').value;
-    const suc = document.getElementById('sucursal').value;
-
-    if(!id) return alert("❌ Por favor, ingresá tu ID.");
-
-    if(tipo === 'SALIDA') {
-        if(!confirm("¿Estás seguro de que querés registrar tu SALIDA de " + suc + "?")) return;
+        datos.unshift({ id: id, sucursal: suc, hora: ahora, tipo: tipo });
+        localStorage.setItem('rapitac_datos', JSON.stringify(datos));
+        
+        alert("✅ Registrado: " + tipo);
+        actualizarPanel();
     }
 
-    const ahora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-    
-    // Guardado local
-    let registros = JSON.parse(localStorage.getItem('registros_rapitac')) || [];
-    registros.unshift({
-        sucursal: suc,
-        empleado: "ID " + id,
-        hora: ahora,
-        estado: tipo === 'ENTRADA' ? 'En Local' : '🏠 Salió ' + ahora
-    });
-    localStorage.setItem('registros_rapitac', JSON.stringify(registros));
+    function procesarTicket(input) {
+        if(input.files[0]) alert("✅ Ticket capturado: " + input.files[0].name);
+    }
 
-    alert("✅ " + tipo + " REGISTRADA EXITOSAMENTE EN " + suc);
-    document.getElementById('obs').value = "";
-}
+    function limpiar() {
+        if(prompt("Clave:") === "999") {
+            localStorage.removeItem('rapitac_datos');
+            actualizarPanel();
+        }
+    }
+
+    window.onload = actualizarPanel;
 </script>
-
 </body>
 </html>
