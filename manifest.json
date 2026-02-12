@@ -1,0 +1,15 @@
+{
+  "name": "Rapitac Gestión",
+  "short_name": "Rapitac MJG",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e41e26",
+  "icons": [
+    {
+      "src": "https://rapitac.com.ar/wp-content/uploads/2021/05/logo-rapitac-1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapitac Control - MJG</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f8f9fa; padding-bottom: 60px; }
+        .header { background: white; padding: 20px; text-align: center; border-bottom: 5px solid #e41e26; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card { background: white; margin: 15px auto; padding: 20px; border-radius: 15px; max-width: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; }
+        h2 { color: #e41e26; font-size: 20px; margin-bottom: 20px; }
+        label { display: block; text-align: left; font-weight: bold; margin-top: 10px; font-size: 14px; color: #444; }
+        select, input, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 16px; color: white; }
+        .btn-in { background: #28a745; }
+        .btn-out { background: #6c757d; }
+        .btn-gasto { background: #e41e26; margin-top: 20px; }
+        .footer { background: #e41e26; color: white; text-align: right; padding: 10px 20px; position: fixed; bottom: 0; width: 100%; box-sizing: border-box; font-size: 11px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1 style="color:#e41e26; margin:0;">RAPITAC</h1>
+</div>
+
+<div class="card">
+    <h2>CONTROL DE ASISTENCIA</h2>
+    
+    <label>📍 Seleccioná Sucursal:</label>
+    <select id="sucursal">
+        <option value="Las Heras 2046">Las Heras 2046</option>
+        <option value="Suipacha 779">Suipacha 779</option>
+        <option value="Paraguay 4012">Paraguay 4012</option>
+        <option value="Suipacha 1120">Suipacha 1120</option>
+        <option value="Uruguay 375">Uruguay 375</option>
+        <option value="Quintana 190">Quintana 190</option>
+        <option value="Charcas 3491">Charcas 3491</option>
+        <option value="Talcahuano 1042">Talcahuano 1042</option>
+    </select>
+
+    <label>👤 ID Empleado:</label>
+    <input type="number" id="idEmp" placeholder="Ej: 669">
+
+    <label>📝 Notas / Justificación:</label>
+    <textarea id="obs" rows="2" placeholder="Opcional..."></textarea>
+
+    <button class="btn btn-in" onclick="fichar('ENTRADA')">REGISTRAR ENTRADA</button>
+    <button class="btn btn-out" onclick="fichar('SALIDA')">REGISTRAR SALIDA</button>
+</div>
+
+<div class="card">
+    <p style="font-weight:bold; margin:0;">¿Tuviste un gasto?</p>
+    <button class="btn btn-gasto" onclick="alert('Cámara activada para ticket')">📷 SUBIR TICKET DE GASTO</button>
+</div>
+
+<div class="footer">SISTEMA EXCLUSIVO RAPITAC | POWERED BY: MJG</div>
+
+<script>
+    function fichar(tipo) {
+        const id = document.getElementById('idEmp').value;
+        const suc = document.getElementById('sucursal').value;
+        const obs = document.getElementById('obs').value;
+
+        if(!id) return alert("❌ Por favor, ingresá tu ID.");
+
+        if(tipo === 'SALIDA') {
+            if(!confirm("¿Estás seguro de que querés registrar tu SALIDA de " + suc + "?")) return;
+        }
+
+        const ahora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        
+        // GUARDADO EN MEMORIA LOCAL
+        let registros = JSON.parse(localStorage.getItem('registros_rapitac')) || [];
+        registros.unshift({
+            sucursal: suc,
+            empleado: "ID " + id,
+            hora: ahora,
+            estado: tipo === 'ENTRADA' ? 'En Local' : '🏠 Salió ' + ahora,
+            color: tipo === 'ENTRADA' ? 'green' : '#7f8c8d'
+        });
+        localStorage.setItem('registros_rapitac', JSON.stringify(registros));
+
+        alert("✅ " + tipo + " REGISTRADA EXITOSAMENTE EN " + suc);
+        document.getElementById('obs').value = "";
+    }
+</script>
+</body>
+</html>
